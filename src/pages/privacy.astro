@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+<Base title="プライバシーポリシー">
+  <div class="wrap page">
+    <h1>プライバシーポリシー</h1>
+    <div class="measure prose">
+      <p>{SITE.name}（以下「当社」）は、本サイトで取得する情報を次のとおり取り扱います。</p>
+
+      <h2>お問い合わせフォームで取得する情報</h2>
+      <p>お名前、メールアドレス、お問い合わせ内容を取得します。ご連絡への返信と、その対応の記録のためにのみ利用し、法令に基づく場合を除き、本人の同意なく第三者へ提供しません。フォームの内容は、メール配信サービスを通じて当社に送信されます。</p>
+
+      <h2>アクセス解析</h2>
+      <p>本サイトは、サイトの利用状況を把握するため、Cloudflare Web Analytics を利用することがあります。Cookie を使用せず、個人を特定する情報は取得しません。</p>
+
+      <h2>スパム対策</h2>
+      <p>フォームの不正利用を防ぐため、Cloudflare Turnstile を利用することがあります。</p>
+
+      <h2>お問い合わせ窓口</h2>
+      <p>個人情報の取り扱いに関するご連絡は、<a href="/contact">お問い合わせフォーム</a>からお願いします。</p>
+
+      <p class="meta">{SITE.name}　代表者 {SITE.ceo}</p>
+    </div>
+  </div>
+</Base>

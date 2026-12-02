@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../site';
+interface Props { notes: CollectionEntry<'notes'>[] }
+const { notes } = Astro.props;
+---
+{notes.length === 0 ? (
+  <p class="empty">まだノートはありません。</p>
+) : (
+  <ul class="note-list">
+    {notes.map((n) => (
+      <li>
+        <time datetime={n.data.date.toISOString()}>{formatDate(n.data.date)}</time>
+        <a class="title" href={`/notes/${n.id}`}>{n.data.title}</a>
+        {n.data.description && <p>{n.data.description}</p>}
+        {n.data.tags.length > 0 && (
+          <ul class="tags">
+            {n.data.tags.map((t) => <li><a href={`/notes/tags/${encodeURIComponent(t)}`}>{t}</a></li>)}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ul>
+)}

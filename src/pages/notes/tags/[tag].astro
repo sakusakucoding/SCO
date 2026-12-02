@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import NoteList from '../../../components/NoteList.astro';
+import { getPublishedNotes } from '../../../lib-notes';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  const tags = [...new Set(notes.flatMap((n) => n.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { notes: notes.filter((n) => n.data.tags.includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { notes } = Astro.props;
+---
+<Base title={`タグ：${tag}`} description={`「${tag}」のノート一覧`}>
+  <div class="wrap page">
+    <h1>タグ：{tag}</h1>
+    <div class="measure"><NoteList notes={notes} /></div>
+    <p><a href="/notes">ノート一覧へ</a></p>
+  </div>
+</Base>
