@@ -32,6 +32,7 @@ body {
   font-size: 1rem;
   line-height: 1.85;
   letter-spacing: 0.02em;
+  word-break: auto-phrase; /* 対応ブラウザでは文節で折り返す */
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -93,6 +94,7 @@ h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
 .prose pre code { background: none; padding: 0; }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 0.4rem 0.75rem; }
+.prose iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 8px; background: var(--surface); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
 
