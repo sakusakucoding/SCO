@@ -1,11 +1,11 @@
-// Cloudflare Pages Functions: POST /api/contact
-// 必要な環境変数（Cloudflare Pages の Settings → Variables and Secrets に設定）
+// POST /api/contact の処理（worker/index.ts から呼ばれる）
+// 必要な環境変数（Cloudflare Workers の Settings → Variables and Secrets に設定）
 //   RESEND_API_KEY   Resend の API キー（Secret）
 //   CONTACT_TO       問い合わせの受信先メールアドレス
 //   CONTACT_FROM     送信元（Resend で認証したドメインのアドレス。例: 株式会社SCO <noreply@your-domain>）
 //   TURNSTILE_SECRET Turnstile のシークレット（任意。設定するとボット判定が有効）
 
-interface Env {
+export interface ContactEnv {
   RESEND_API_KEY: string;
   CONTACT_TO: string;
   CONTACT_FROM: string;
@@ -20,7 +20,7 @@ const json = (body: unknown, status = 200) =>
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+export const handleContact = async ({ request, env }: { request: Request; env: ContactEnv }) => {
   // 同一サイトからの送信のみ受け付ける
   const origin = request.headers.get('Origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) {
@@ -87,5 +87,4 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   return json({ ok: true });
 };
 
-// POST 以外は拒否
-export const onRequest = () => json({ ok: false, error: 'Method Not Allowed' }, 405);
+export const methodNotAllowed = () => json({ ok: false, error: 'Method Not Allowed' }, 405);

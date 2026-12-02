@@ -1,6 +1,6 @@
 # 株式会社SCO 自社サイト
 
-Astro（静的サイト）＋ Cloudflare Pages。会社紹介と、考えや気づきを書きためる「ノート」。
+Astro（静的サイト）＋ Cloudflare（Workers の静的アセット配信）。会社紹介と、考えや気づきを書きためる「ノート」。
 
 ## ノートの書き方
 
@@ -39,15 +39,24 @@ npm run build    # dist/ に出力
 
 `src/site.ts` を直すと、全ページに反映されます。公開URLを変える場合は `astro.config.mjs` の `site` と `public/robots.txt` も合わせてください。
 
-## Cloudflare Pages の設定
+## Cloudflare への接続
 
-- Framework preset: **Astro** / Build command: `npm run build` / Output directory: `dist`
-- Node.js は 22 系（環境変数 `NODE_VERSION=22`）
-- `functions/` は Pages Functions として自動で認識されます（問い合わせフォームのサーバー側）
+Cloudflare ダッシュボード → Workers & Pages → Create application → **From Git repository**
+
+- リポジトリ：`sakusakucoding/SCO`、本番ブランチ：公開したいブランチ（`main` など）
+- プロジェクト名：`sco-site`（`wrangler.jsonc` の `name` と同じにする）
+- Build command：`npm run build`
+- Deploy command：`npx wrangler deploy`
+- 以後、本番ブランチへの push のたびに自動でビルド・公開されます（他のブランチにはプレビューが作られます）。
+
+静的ファイルは Cloudflare が直接配信し、`worker/` のコードは `/api/*`（問い合わせフォーム）のときだけ動きます。
+設定は `wrangler.jsonc` にまとまっています。
+
+ローカルで Cloudflare 上と同じ動きを確認する場合：`.dev.vars.example` を `.dev.vars` にコピーして値を入れ、`npm run cf:dev`。
 
 ### 問い合わせフォーム（自前）
-送信は `functions/api/contact.ts` が受け、[Resend](https://resend.com) でメール送信します。
-Pages の Settings → Variables and Secrets に次を設定してください。
+送信は `worker/contact.ts` が受け、[Resend](https://resend.com) でメール送信します。
+Workers プロジェクトの Settings → Variables and Secrets に次を設定してください。
 
 | 名前 | 内容 |
 |---|---|
@@ -60,7 +69,7 @@ Pages の Settings → Variables and Secrets に次を設定してください�
 受信先アドレスは公開サイトのコードには入りません。ハニーポットと Origin チェックも入っています。
 
 ### アクセス解析
-Cloudflare ダッシュボードの Web Analytics で、このサイトの自動設定を有効にするだけです（コード変更不要・Cookieなし・無料）。
+Cloudflare ダッシュボードの Web Analytics で、このサイトの自動設定を有効にします（Cookieなし・無料）。有効にできない場合は、Web Analytics でサイトを追加して表示されるタグを `src/layouts/Base.astro` に貼ってください。
 
 ## プライバシーポリシーについて
 `src/pages/privacy.astro` は、フォームと解析の実態に合わせた雛形です。運用に合わせて見直してください。
