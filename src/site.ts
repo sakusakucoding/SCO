@@ -34,6 +34,7 @@ export const BUSINESS_NAMES = SITE.services.map((s) => s.name);
 export const NAV = [
   { href: '/about', label: '会社概要' },
   { href: '/services', label: '事業内容' },
+  { href: '/akiya', label: '空き家再生' },
   { href: '/notes', label: 'ノート' },
   { href: '/contact', label: 'お問い合わせ' },
 ] as const;

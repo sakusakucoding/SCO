@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import NoteList from '../components/NoteList.astro';
+import { getPublishedNotes } from '../lib-notes';
+import { SITE } from '../site';
+
+// タグ「空き家再生」を付けたノートを、このページに一覧表示します
+const TAG = '空き家再生';
+const notes = (await getPublishedNotes()).filter((n) => n.data.tags.includes(TAG));
+---
+<Base
+  title="空き家再生プロジェクト"
+  description="葉山で空き家を購入し、再生していくプロジェクト。空き家の状況を定期的に動画にまとめて公開します。"
+>
+  <div class="wrap page">
+    <h1>空き家再生プロジェクト</h1>
+    <div class="measure">
+      <p class="lead">葉山で空き家を購入し、再生していくプロジェクトです。代表の{SITE.ceo}が個人として取り組んでいます。</p>
+
+      <h2>動画で記録します</h2>
+      <p>空き家の状況を定期的に動画にまとめ、YouTube で公開していきます。動画ごとに、気づいたことをノートとして書き残します。</p>
+
+      <h2>動画とノート</h2>
+      <NoteList notes={notes} />
+      {notes.length === 0 && <p class="meta">最初の動画は準備中です。</p>}
+      <p><a href={`/notes/tags/${encodeURIComponent(TAG)}`}>タグ「{TAG}」のノートをすべて見る</a></p>
+    </div>
+  </div>
+</Base>
