@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import NoteList from '../components/NoteList.astro';
 import { getPublishedNotes } from '../lib-notes';
-import { SITE } from '../site';
+import { SITE, BUSINESS_NAMES } from '../site';
 
 const latest = (await getPublishedNotes()).slice(0, 5);
 ---
@@ -10,7 +10,7 @@ const latest = (await getPublishedNotes()).slice(0, 5);
   <div class="wrap">
     <section class="hero measure">
       <h1>{SITE.name}</h1>
-      <p class="lead">{SITE.location}で、{SITE.businesses.join('・')}に取り組んでいます。</p>
+      <p class="lead">{SITE.location}で、{BUSINESS_NAMES.join('・')}に取り組んでいます。</p>
       <p><a href="/about">会社概要</a> ・ <a href="/services">事業内容</a> ・ <a href="/contact">お問い合わせ</a></p>
     </section>
 

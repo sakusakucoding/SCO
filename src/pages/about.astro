@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../site';
+import { SITE, BUSINESS_NAMES } from '../site';
 ---
 <Base title="会社概要" description={`${SITE.name}の会社概要。`}>
   <div class="wrap page">
@@ -11,7 +11,7 @@ import { SITE } from '../site';
         <tr><th scope="row">代表者</th><td>{SITE.ceo}</td></tr>
         <tr><th scope="row">所在地</th><td>{SITE.location}</td></tr>
         <tr><th scope="row">設立</th><td>{SITE.founded}</td></tr>
-        <tr><th scope="row">事業内容</th><td>{SITE.businesses.join('、')}</td></tr>
+        <tr><th scope="row">事業内容</th><td>{BUSINESS_NAMES.join('、')}</td></tr>
       </tbody>
     </table>
     <p>ご相談は<a href="/contact">お問い合わせ</a>からお願いします。</p>

@@ -13,7 +13,7 @@ title: タイトル
 date: 2026-12-02
 tags: [考え, 気づき]
 description: 一覧やSNSに出る短い説明（省略可）
-author: 佐久間 哲        # 省略すると「株式会社SCO」名義
+author: 佐久間 哲        # 省略しても「佐久間 哲」名義になる
 draft: false             # true にすると公開されない下書き
 ---
 
