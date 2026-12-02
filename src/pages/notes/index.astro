@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteList from '../../components/NoteList.astro';
+import { getPublishedNotes } from '../../lib-notes';
+
+const notes = await getPublishedNotes();
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort((a, b) => a.localeCompare(b, 'ja'));
+---
+<Base title="ノート" description="考えや気づきをメモのように書きためています。">
+  <div class="wrap page">
+    <h1>ノート</h1>
+    <p class="lead measure">考えや気づきを、メモのように書きためています。</p>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="タグ">
+        {tags.map((t) => <li><a href={`/notes/tags/${encodeURIComponent(t)}`}>{t}</a></li>)}
+      </ul>
+    )}
+    <div class="measure"><NoteList notes={notes} /></div>
+  </div>
+</Base>

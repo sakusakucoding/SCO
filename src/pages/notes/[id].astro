@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPublishedNotes } from '../../lib-notes';
+import { SITE, formatDate } from '../../site';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes(); // 新しい順
+  return notes.map((note, i) => ({
+    params: { id: note.id },
+    props: { note, newer: notes[i - 1], older: notes[i + 1] },
+  }));
+}
+
+const { note, newer, older } = Astro.props;
+const { Content } = await render(note);
+const { title, date, updated, tags, description, author } = note.data;
+---
+<Base title={title} description={description ?? `${title}（${SITE.name}のノート）`} type="article">
+  <article class="wrap page">
+    <div class="measure">
+      <header class="article-head">
+        <h1>{title}</h1>
+        <p class="meta">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {updated && <> （更新：<time datetime={updated.toISOString()}>{formatDate(updated)}</time>）</>}
+          ・ 文：{author ?? SITE.defaultAuthor}
+        </p>
+        {tags.length > 0 && (
+          <ul class="tags">
+            {tags.map((t) => <li><a href={`/notes/tags/${encodeURIComponent(t)}`}>{t}</a></li>)}
+          </ul>
+        )}
+      </header>
+      <div class="prose"><Content /></div>
+      <nav class="pager" aria-label="前後のノート">
+        <span>{older && <a href={`/notes/${older.id}`}>← {older.data.title}</a>}</span>
+        <span>{newer && <a href={`/notes/${newer.id}`}>{newer.data.title} →</a>}</span>
+      </nav>
+      <p><a href="/notes">ノート一覧へ</a></p>
+    </div>
+  </article>
+</Base>

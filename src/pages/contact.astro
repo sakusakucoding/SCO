@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+---
+<Base title="お問い合わせ" description="株式会社SCOへのお問い合わせフォーム。">
+  {siteKey && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <div class="wrap page">
+    <h1>お問い合わせ</h1>
+    <p class="lead measure">ご相談・ご質問は、下のフォームからお送りください。</p>
+
+    <div id="result" role="status" aria-live="polite"></div>
+
+    <form id="contact-form" class="form" method="post" action="/api/contact" novalidate>
+      <label>
+        お名前
+        <input type="text" name="name" autocomplete="name" required maxlength="100" />
+      </label>
+      <label>
+        メールアドレス
+        <input type="email" name="email" autocomplete="email" required maxlength="254" />
+      </label>
+      <label>
+        お問い合わせ内容
+        <textarea name="message" required maxlength="5000"></textarea>
+      </label>
+      <div class="hp" aria-hidden="true">
+        <label>この欄は空のままにしてください<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+      <p class="hint measure">送信内容は返信のためにのみ利用します。詳しくは<a href="/privacy">プライバシーポリシー</a>をご覧ください。</p>
+      <button class="btn" type="submit">送信する</button>
+    </form>
+    <noscript><p class="notice error">フォームの送信には JavaScript が必要です。</p></noscript>
+  </div>
+
+  <script>
+    const form = document.getElementById('contact-form') as HTMLFormElement;
+    const result = document.getElementById('result') as HTMLElement;
+    const button = form.querySelector('button[type=submit]') as HTMLButtonElement;
+
+    function show(kind: 'ok' | 'error', text: string) {
+      result.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = kind === 'error' ? 'notice error' : 'notice';
+      p.textContent = text;
+      result.append(p);
+      p.scrollIntoView({ block: 'nearest' });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          form.reset();
+          (window as any).turnstile?.reset();
+          show('ok', '送信しました。内容を確認のうえ、折り返しご連絡します。');
+        } else {
+          (window as any).turnstile?.reset();
+          show('error', data.error ?? '送信に失敗しました。時間をおいて、もう一度お試しください。');
+        }
+      } catch {
+        show('error', '通信に失敗しました。時間をおいて、もう一度お試しください。');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</Base>

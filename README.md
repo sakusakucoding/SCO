@@ -1,2 +1,75 @@
-# SCO
-自社サイト
+# 株式会社SCO 自社サイト
+
+Astro（静的サイト）＋ Cloudflare（Workers の静的アセット配信）。会社紹介と、考えや気づきを書きためる「ノート」。
+
+## ノートの書き方
+
+`src/content/notes/` に Markdown ファイルを1つ追加するだけです。ファイル名がそのまま URL になります
+（`2026-12-02-first-note.md` → `/notes/2026-12-02-first-note`）。
+
+```markdown
+---
+title: タイトル
+date: 2026-12-02
+tags: [考え, 気づき]
+description: 一覧やSNSに出る短い説明（省略可）
+author: 佐久間 哲        # 省略しても「佐久間 哲」名義になる
+draft: false             # true にすると公開されない下書き
+---
+
+本文を Markdown で書く。
+```
+
+注意：`title` や `description` に「: 」（コロン＋空白）を含める場合は、`"..."` で囲んでください。
+`_sample.md` は書き方サンプルです（`draft: true`）。
+
+### 公開の流れ
+1. ファイルを追加して Git に push（GitHub の画面から直接追加・編集してもOK）
+2. Cloudflare が自動でビルドして公開（1〜2分）。ブランチごとにプレビューURLも作られます。
+
+## ローカルで確認
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # dist/ に出力
+```
+
+## 会社情報の変更
+
+`src/site.ts` を直すと、全ページに反映されます。公開URLを変える場合は `astro.config.mjs` の `site` と `public/robots.txt` も合わせてください。
+
+## Cloudflare への接続
+
+Cloudflare ダッシュボード → Workers & Pages → Create application → **From Git repository**
+
+- リポジトリ：`sakusakucoding/SCO`、本番ブランチ：公開したいブランチ（`main` など）
+- プロジェクト名：`sco-site`（`wrangler.jsonc` の `name` と同じにする）
+- Build command：`npm run build`
+- Deploy command：`npx wrangler deploy`
+- 以後、本番ブランチへの push のたびに自動でビルド・公開されます（他のブランチにはプレビューが作られます）。
+
+静的ファイルは Cloudflare が直接配信し、`worker/` のコードは `/api/*`（問い合わせフォーム）のときだけ動きます。
+設定は `wrangler.jsonc` にまとまっています。
+
+ローカルで Cloudflare 上と同じ動きを確認する場合：`.dev.vars.example` を `.dev.vars` にコピーして値を入れ、`npm run cf:dev`。
+
+### 問い合わせフォーム（自前）
+送信は `worker/contact.ts` が受け、[Resend](https://resend.com) でメール送信します。
+Workers プロジェクトの Settings → Variables and Secrets に次を設定してください。
+
+| 名前 | 内容 |
+|---|---|
+| `RESEND_API_KEY` | Resend の API キー（Secret） |
+| `CONTACT_TO` | 問い合わせの受信先メールアドレス |
+| `CONTACT_FROM` | 送信元。Resend で認証したドメインのアドレス（例：`株式会社SCO <noreply@ドメイン>`） |
+| `TURNSTILE_SECRET` | （推奨）Cloudflare Turnstile のシークレット |
+| `PUBLIC_TURNSTILE_SITE_KEY` | （推奨）Turnstile のサイトキー。**ビルド時**に読まれるので、設定後に再デプロイが必要 |
+
+受信先アドレスは公開サイトのコードには入りません。ハニーポットと Origin チェックも入っています。
+
+### アクセス解析
+Cloudflare ダッシュボードの Web Analytics で、このサイトの自動設定を有効にします（Cookieなし・無料）。有効にできない場合は、Web Analytics でサイトを追加して表示されるタグを `src/layouts/Base.astro` に貼ってください。
+
+## プライバシーポリシーについて
+`src/pages/privacy.astro` は、フォームと解析の実態に合わせた雛形です。運用に合わせて見直してください。

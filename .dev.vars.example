@@ -1,0 +1,5 @@
+# ローカル確認用。.dev.vars にコピーして値を入れる（.dev.vars は Git に入りません）
+RESEND_API_KEY=
+CONTACT_TO=
+CONTACT_FROM=
+TURNSTILE_SECRET=
