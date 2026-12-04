@@ -23,6 +23,16 @@ draft: false             # true にすると公開されない下書き
 注意：`title` や `description` に「: 」（コロン＋空白）を含める場合は、`"..."` で囲んでください。
 `_sample.md` は書き方サンプルです（`draft: true`）。
 
+### 空き家再生プロジェクトの記事
+タグに `空き家再生` を付けると、`/akiya` のページに自動で一覧表示されます（`tags: [空き家再生, 動画]` のように書く）。
+
+### YouTube 動画を貼る
+本文の好きな位置に、次の1行を書きます（`動画ID` は YouTube の URL の `v=` の後ろ、または `youtu.be/` の後ろの部分）。
+
+```html
+<iframe src="https://www.youtube-nocookie.com/embed/動画ID" title="動画のタイトル" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+```
+
 ### 公開の流れ
 1. ファイルを追加して Git に push（GitHub の画面から直接追加・編集してもOK）
 2. Cloudflare が自動でビルドして公開（1〜2分）。ブランチごとにプレビューURLも作られます。
