@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="割り勘計算"
+  description="金額と人数を入力するだけで、1人あたりの金額と端数を計算できる割り勘計算ツール。"
+>
+  <div class="wrap page">
+    <h1>割り勘計算</h1>
+    <p class="lead measure">金額と人数を入力すると、1人あたりの金額と、割り切れない端数を計算します。</p>
+
+    <form id="warikan" class="form" novalidate>
+      <label>
+        金額（円）
+        <input type="text" name="money" inputmode="numeric" autocomplete="off" placeholder="例：12000" />
+      </label>
+      <label>
+        人数
+        <input type="text" name="person" inputmode="numeric" autocomplete="off" placeholder="例：5" />
+      </label>
+      <button type="reset" class="btn secondary" id="reset">リセット</button>
+    </form>
+
+    <section class="result" aria-labelledby="result-title">
+      <h2 id="result-title">計算結果</h2>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+      <dl>
+        <div class="row">
+          <dt>1人あたり</dt>
+          <dd><span id="per">—</span><small>円</small></dd>
+        </div>
+        <div class="row">
+          <dt>端数（余り）</dt>
+          <dd><span id="rem">—</span><small>円</small></dd>
+        </div>
+      </dl>
+      <p id="formula" class="formula"></p>
+    </section>
+
+    <p class="meta measure">入力した内容は、この端末の中だけで計算され、送信されません。</p>
+  </div>
+</Base>
+
+<style>
+  .btn.secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .result {
+    max-width: var(--measure);
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--brand);
+    color: var(--bg);
+    border-radius: 12px;
+  }
+  .result h2 {
+    margin: 0 0 0.75rem;
+    color: inherit;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+  }
+  .result dl { margin: 0; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  .row dt { font-weight: 600; }
+  .row dd { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .row small { font-size: 1rem; margin-left: 0.25rem; font-weight: 600; }
+  .formula { margin: 0.75rem 0 0; font-size: 0.9rem; opacity: 0.9; min-height: 1.5em; }
+  .message { min-height: 1.5em; margin-bottom: 0.25rem; font-size: 0.95rem; font-weight: 600; }
+</style>
+
+<script>
+  const form = document.getElementById('warikan') as HTMLFormElement;
+  const perEl = document.getElementById('per') as HTMLElement;
+  const remEl = document.getElementById('rem') as HTMLElement;
+  const formulaEl = document.getElementById('formula') as HTMLElement;
+  const messageEl = document.getElementById('message') as HTMLElement;
+
+  const MAX_MONEY = 1_000_000_000_000; // 1兆円
+  const MAX_PERSON = 100_000;
+  const fmt = (n: number) => n.toLocaleString('ja-JP');
+
+  // 全角数字・カンマ・空白・「円」「人」を許容して、数字だけ取り出す
+  function normalize(raw: string): string {
+    return raw
+      .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/[,，\s円人]/g, '');
+  }
+
+  function render(per: string, rem: string, formula: string, message: string) {
+    perEl.textContent = per;
+    remEl.textContent = rem;
+    formulaEl.textContent = formula;
+    messageEl.textContent = message;
+  }
+
+  function calculate() {
+    const moneyRaw = normalize((form.elements.namedItem('money') as HTMLInputElement).value);
+    const personRaw = normalize((form.elements.namedItem('person') as HTMLInputElement).value);
+
+    if (moneyRaw === '' || personRaw === '') {
+      render('—', '—', '', '');
+      return;
+    }
+    if (!/^\d+$/.test(moneyRaw) || !/^\d+$/.test(personRaw)) {
+      render('—', '—', '', '金額と人数は、半角または全角の数字で入力してください。');
+      return;
+    }
+    const money = Number(moneyRaw);
+    const person = Number(personRaw);
+    if (person < 1) {
+      render('—', '—', '', '人数は1人以上で入力してください。');
+      return;
+    }
+    if (money > MAX_MONEY || person > MAX_PERSON) {
+      render('—', '—', '', '入力が大きすぎます。');
+      return;
+    }
+
+    const per = Math.floor(money / person);
+    const rem = money % person;
+    render(
+      fmt(per),
+      fmt(rem),
+      `${fmt(money)}円 ÷ ${fmt(person)}人 ＝ ${fmt(per)}円 × ${fmt(person)}人 ＋ 端数 ${fmt(rem)}円`,
+      '',
+    );
+  }
+
+  form.addEventListener('input', calculate);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    calculate();
+  });
+  form.addEventListener('reset', () => {
+    // reset の後に値が空になってから描画を更新する
+    setTimeout(calculate, 0);
+  });
+</script>
