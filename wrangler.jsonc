@@ -3,6 +3,8 @@
   "name": "sco-site",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // ダッシュボードで登録した変数（CONTACT_TO など）をデプロイで消さない
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
