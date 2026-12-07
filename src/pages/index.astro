@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Landscape from '../components/Landscape.astro';
 import NoteList from '../components/NoteList.astro';
 import { getPublishedNotes } from '../lib-notes';
 import { SITE, BUSINESS_NAMES } from '../site';
@@ -7,13 +8,23 @@ import { SITE, BUSINESS_NAMES } from '../site';
 const latest = (await getPublishedNotes()).slice(0, 5);
 ---
 <Base>
-  <div class="wrap">
-    <section class="hero measure">
-      <h1>{SITE.name}</h1>
-      <p class="lead">{SITE.location}で、{BUSINESS_NAMES.join('・')}に取り組んでいます。</p>
-      <p><a href="/about">会社概要</a> ・ <a href="/services">事業内容</a> ・ <a href="/akiya">空き家再生プロジェクト</a> ・ <a href="/contact">お問い合わせ</a></p>
-    </section>
+  <section class="hero-band">
+    <div class="wrap">
+      <div class="hero measure">
+        <h1>{SITE.name}</h1>
+        <p class="lead">{SITE.location}で、{BUSINESS_NAMES.join('・')}に取り組んでいます。</p>
+        <ul class="hero-links">
+          <li><a href="/about">会社概要</a></li>
+          <li><a href="/services">事業内容</a></li>
+          <li><a href="/akiya">空き家再生プロジェクト</a></li>
+          <li><a href="/contact">お問い合わせ</a></li>
+        </ul>
+      </div>
+    </div>
+    <Landscape />
+  </section>
 
+  <div class="wrap">
     <div class="section-head">
       <h2>最新のノート</h2>
       <a href="/notes">一覧を見る</a>
