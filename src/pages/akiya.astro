@@ -9,6 +9,7 @@ const TAG = '空き家再生';
 const notes = (await getPublishedNotes()).filter((n) => n.data.tags.includes(TAG));
 ---
 <Base
+  banner={{ src: '/images/leaves.jpg', pos: '50% 45%' }}
   title="空き家再生プロジェクト"
   description="葉山で空き家を購入し、再生していくプロジェクト。空き家の状況を定期的に動画にまとめて公開します。"
 >
