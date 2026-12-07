@@ -19,6 +19,7 @@ const notes = (await getPublishedNotes()).filter((n) => n.data.tags.includes(TAG
 
       <h2>動画で記録します</h2>
       <p>空き家の状況を定期的に動画にまとめ、YouTube で公開していきます。動画ごとに、気づいたことをノートとして書き残します。</p>
+      <p><a href={SITE.youtube} target="_blank" rel="noopener">YouTube チャンネル「さくちゃん」を開く</a></p>
 
       <h2>動画とノート</h2>
       <NoteList notes={notes} />

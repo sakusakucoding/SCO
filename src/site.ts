@@ -7,6 +7,7 @@ export const SITE = {
   ceo: '佐久間 哲',
   location: '神奈川県逗子市',
   founded: '2019年11月',
+  youtube: 'https://www.youtube.com/@saku-channel2019',
   services: [
     {
       name: '会計コンサルティング',
