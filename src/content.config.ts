@@ -12,6 +12,8 @@ const notes = defineCollection({
     description: z.string().optional(),
     author: z.string().optional(),
     draft: z.boolean().default(false),
+    // 元になった下書きカード（Claude Doc）のURL。管理用で、サイトには表示されない
+    source: z.string().url().optional(),
   }),
 });
 
