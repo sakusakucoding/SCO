@@ -1,0 +1,200 @@
+---
+import Base from '../layouts/Base.astro';
+import { monthly, calendarFixed, fiscal, npo, npoNotes } from '../data/schedule';
+
+const data = { monthly, calendarFixed, fiscal, npo, npoNotes };
+---
+<Base
+  title="決算月別 年間スケジュール"
+  description="決算月を選ぶと、各月にどんな総務・経理・税務のイベントがあるかを一覧できるツール。期首月からの12か月を月ごとに表示します。"
+>
+  <div class="wrap page">
+    <h1>決算月別 年間スケジュール</h1>
+    <p class="lead measure">決算月を選ぶと、期首月からの12か月について、各月にある総務・経理・税務のイベントを表示します。</p>
+
+    <form id="opts" class="opts" novalidate>
+      <label class="field">
+        決算月
+        <select id="fy" name="fy">
+          {Array.from({ length: 12 }, (_, i) => <option value={i + 1} selected={i + 1 === 3}>{i + 1}月</option>)}
+        </select>
+      </label>
+      <fieldset>
+        <legend>オプション</legend>
+        <label class="check"><input type="checkbox" id="noki" /> 源泉・住民税の納期の特例あり</label>
+        <label class="check"><input type="checkbox" id="extend" /> 申告期限の延長特例あり</label>
+        <label class="check"><input type="checkbox" id="npo" /> NPO法人の項目を含める</label>
+      </fieldset>
+    </form>
+
+    <p class="legend" aria-label="区分の見方">
+      <span class="badge must">必須</span> 必ず行うもの
+      <span class="badge cond">該当時</span> 当てはまる場合だけ
+      <span class="badge opt">任意</span> 行うと良いもの
+    </p>
+
+    <noscript><p class="meta">このツールは、JavaScript を有効にするとご利用いただけます。</p></noscript>
+    <div id="out" aria-live="polite"></div>
+
+    <div class="notice measure">
+      <h2>ご利用にあたって</h2>
+      <ul>
+        <li>一般的な中小企業（従業員10人未満・会計監査人なし）を想定した目安です。</li>
+        <li>期限が土日祝日にあたるときは、翌平日になります。</li>
+        <li>期限や要件は、法令の改正や自治体によって変わることがあります。個別の判断は、税理士・社会保険労務士などの専門家にご相談ください。</li>
+      </ul>
+      <p class="meta">入力した内容は、この端末の中だけで処理され、送信されません。</p>
+    </div>
+
+    <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  </div>
+</Base>
+
+<style>
+  .opts { display: grid; gap: 1rem; max-width: var(--measure); margin: 1.5rem 0; }
+  .field { display: grid; gap: 0.35rem; font-weight: 600; max-width: 12rem; }
+  .field select {
+    font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--text);
+  }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 1rem 0.8rem; margin: 0; }
+  legend { padding: 0 0.4rem; font-weight: 600; }
+  .check { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0; }
+  .check input { width: 1.1rem; height: 1.1rem; }
+  .legend { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; }
+
+  :global(.badge) {
+    display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.78rem;
+    font-weight: 700; border: 1px solid currentColor; white-space: nowrap; line-height: 1.5;
+  }
+  :global(.badge.must) { color: #a8321f; background: #fbeae7; }
+  :global(.badge.cond) { color: #7a5200; background: #fcf1d6; }
+  :global(.badge.opt) { color: #3d5a6c; background: #e8eef2; }
+  @media (prefers-color-scheme: dark) {
+    :global(.badge.must) { color: #ffb4a6; background: #3a1f1a; }
+    :global(.badge.cond) { color: #f2cc7a; background: #36290d; }
+    :global(.badge.opt) { color: #b5cad6; background: #1f2c35; }
+  }
+
+  #out { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+  #out :global(.month) {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0.9rem 1.1rem 1rem;
+  }
+  #out :global(.month h2) { margin: 0 0 0.5rem; font-size: 1.15rem; display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+  #out :global(.month h2 small) { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+  #out :global(.month.always) { background: var(--accent-soft); }
+  #out :global(ul.ev) { list-style: none; margin: 0; padding: 0; }
+  #out :global(ul.ev li) { padding: 0.55rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.15rem; }
+  #out :global(ul.ev li:first-child) { border-top: 0; }
+  #out :global(.top) { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+  #out :global(.when) { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out :global(.title) { font-weight: 600; }
+  #out :global(.memo) { font-size: 0.9rem; color: var(--muted); }
+  #out :global(.empty) { color: var(--muted); margin: 0; }
+  .notice { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; }
+  .notice h2 { margin-top: 0; font-size: 1.05rem; }
+</style>
+
+<script>
+  type Type = 'must' | 'cond' | 'opt';
+  interface Item { when: string; title: string; type: Type; note?: string; tag?: string; month?: number; offset?: number; event?: boolean; calendarMonth?: number }
+  const data = JSON.parse(document.getElementById('data')!.textContent || '{}') as Record<string, Item[] | string[]>;
+  const monthly = data.monthly as Item[];
+  const calendarFixed = data.calendarFixed as Item[];
+  const fiscal = data.fiscal as Item[];
+  const npo = data.npo as Item[];
+  const npoNotes = data.npoNotes as string[];
+
+  const fy = document.getElementById('fy') as HTMLSelectElement;
+  const noki = document.getElementById('noki') as HTMLInputElement;
+  const extend = document.getElementById('extend') as HTMLInputElement;
+  const npoOn = document.getElementById('npo') as HTMLInputElement;
+  const out = document.getElementById('out') as HTMLElement;
+  const LABEL: Record<Type, string> = { must: '必須', cond: '該当時', opt: '任意' };
+
+  const mod12 = (n: number) => ((n % 12) + 12) % 12;
+  // 期首月を1番目とする並び（1〜12）。決算月（offset 0）は12番目、offset -1 は11番目
+  const slotOf = (offset: number) => mod12(offset - 1) + 1;
+
+  function el(tag: string, cls?: string, text?: string) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function li(it: Item, noteOverride?: string) {
+    const row = el('li');
+    const top = el('div', 'top');
+    top.append(el('span', `badge ${it.type}`, LABEL[it.type]));
+    if (it.when) top.append(el('span', 'when', it.when));
+    top.append(el('span', 'title', it.title));
+    row.append(top);
+    const note = noteOverride ?? it.note;
+    if (note) row.append(el('div', 'memo', note));
+    return row;
+  }
+
+  function section(heading: string, sub: string, items: HTMLElement[], cls = '') {
+    const box = el('section', `month ${cls}`.trim());
+    const h = el('h2', undefined, heading);
+    if (sub) h.append(el('small', undefined, sub));
+    box.append(h);
+    if (items.length === 0) {
+      box.append(el('p', 'empty', 'この月の主なイベントは、ありません。'));
+    } else {
+      const ul = el('ul', 'ev');
+      items.forEach((x) => ul.append(x));
+      box.append(ul);
+    }
+    return box;
+  }
+
+  function render() {
+    const m = Number(fy.value); // 決算月
+    const calMonth = (slot: number) => mod12(m + slot - 1) + 1; // slot 1 = 期首月
+    const useNoki = noki.checked;
+    const useExtend = extend.checked;
+    const useNpo = npoOn.checked;
+    const keep = (it: Item) => !(it.tag === 'nokiOff' && useNoki) && !(it.tag === 'nokiOn' && !useNoki);
+
+    out.replaceChildren();
+
+    // 毎月の項目（別枠）
+    out.append(section('毎月のこと', '毎月くり返すもの・そのつど必要になるもの', monthly.filter(keep).map((it) => li(it)), 'always'));
+
+    for (let slot = 1; slot <= 12; slot++) {
+      const cm = calMonth(slot);
+      const rows: HTMLElement[] = [];
+      const tags: string[] = [];
+
+      fiscal.filter((it) => slotOf(it.offset!) === slot).forEach((it) => {
+        let note = it.note;
+        if (it.tag === 'extend' && useExtend) {
+          note = `延長特例あり：申告期限は${calMonth(slot + 1)}月末（決算月＋3か月末）。納付はこの月末のまま（見込納付）`;
+        }
+        rows.push(li(it, note));
+      });
+      if (useNpo) {
+        npo.filter((it) => it.offset !== undefined && slotOf(it.offset) === slot).forEach((it) => rows.push(li(it)));
+        npo.filter((it) => it.calendarMonth === cm).forEach((it) => rows.push(li(it)));
+      }
+      calendarFixed.filter((it) => it.month === cm && keep(it)).forEach((it) => rows.push(li(it)));
+
+      if (slot === 1) tags.push('期首');
+      if (slot === 12) tags.push('決算月');
+      out.append(section(`${cm}月`, tags.join('・') || `期首から${slot}か月目`, rows));
+    }
+
+    if (useNpo) {
+      const ev = npo.filter((it) => it.event).map((it) => li(it));
+      const box = section('NPO法人：随時の手続き', '時期が決まっていないもの', ev, 'always');
+      npoNotes.forEach((n) => box.append(el('p', 'memo', `※ ${n}`)));
+      out.append(box);
+    }
+  }
+
+  document.getElementById('opts')!.addEventListener('change', render);
+  document.getElementById('opts')!.addEventListener('submit', (e) => e.preventDefault());
+  render();
+</script>

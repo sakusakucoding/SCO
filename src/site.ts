@@ -36,6 +36,7 @@ export const NAV = [
   { href: '/about', label: '会社概要' },
   { href: '/services', label: '事業内容' },
   { href: '/akiya', label: '空き家再生' },
+  { href: '/schedule', label: '年間スケジュール' },
   { href: '/notes', label: 'ノート' },
   { href: '/contact', label: 'お問い合わせ' },
 ] as const;
