@@ -82,7 +82,7 @@ h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
 .hero-band .lead { color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
 .hero-links a { font-weight: 600; }
 
-.banner { position: relative; height: clamp(7rem, 20vw, 13rem); overflow: hidden; background: var(--sand); }
+.banner { position: relative; height: clamp(11rem, 34vw, 26rem); overflow: hidden; background: var(--sand); }
 .banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .hero-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 1.5rem 0 0; list-style: none; }

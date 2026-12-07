@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 ---
-<Base banner={{ src: '/images/bird.jpg', pos: '50% 35%' }} title="お問い合わせ" description="株式会社SCOへのお問い合わせフォーム。">
+<Base banner={{ src: '/images/bird.jpg', pos: '50% 55%' }} title="お問い合わせ" description="株式会社SCOへのお問い合わせフォーム。">
   {siteKey && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
   <div class="wrap page">
     <h1>お問い合わせ</h1>
