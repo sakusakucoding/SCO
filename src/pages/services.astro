@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE, BUSINESS_NAMES } from '../site';
 ---
-<Base title="事業内容" description={`${SITE.name}の事業内容：${BUSINESS_NAMES.join('、')}。`}>
+<Base banner={{ src: '/images/view.jpg', pos: '50% 40%' }} title="事業内容" description={`${SITE.name}の事業内容：${BUSINESS_NAMES.join('、')}。`}>
   <div class="wrap page">
     <h1>事業内容</h1>
     <div class="measure">

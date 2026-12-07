@@ -7,8 +7,9 @@ interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  banner?: { src: string; pos?: string };
 }
-const { title, description = SITE.description, type = 'website' } = Astro.props;
+const { title, description = SITE.description, type = 'website', banner } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
@@ -44,6 +45,11 @@ const path = Astro.url.pathname.replace(/\/$/, '');
         </nav>
       </div>
     </header>
+    {banner && (
+      <div class="banner" aria-hidden="true">
+        <img src={banner.src} alt="" width="1400" height="933" decoding="async" style={banner.pos ? `object-position: ${banner.pos}` : undefined} />
+      </div>
+    )}
     <main><slot /></main>
     <footer class="site-footer">
       <div class="wrap">

@@ -1,14 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import Landscape from '../components/Landscape.astro';
 import NoteList from '../components/NoteList.astro';
 import { getPublishedNotes } from '../lib-notes';
 import { SITE, BUSINESS_NAMES } from '../site';
 
+const photos = [
+  { src: '/images/windsurf.jpg', alt: '海をわたるウィンドサーフィンと、遠くの江の島' },
+  { src: '/images/sunset.jpg', alt: '防波堤のむこうに沈む夕日' },
+  { src: '/images/palms.jpg', alt: 'ヤシの並木が続く、海のそばの道' },
+  { src: '/images/gazebo.jpg', alt: '芝生の丘と、白いガゼボ' },
+  { src: '/images/bridge.jpg', alt: '川にかかる赤い橋と、黄色く色づいた葉' },
+  { src: '/images/view.jpg', alt: '手すり越しに見える、海と富士山' },
+];
 const latest = (await getPublishedNotes()).slice(0, 5);
 ---
 <Base>
   <section class="hero-band">
+    <img class="hero-photo" src="/images/hero.jpg" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" />
     <div class="wrap">
       <div class="hero measure">
         <h1>{SITE.name}</h1>
@@ -21,7 +29,6 @@ const latest = (await getPublishedNotes()).slice(0, 5);
         </ul>
       </div>
     </div>
-    <Landscape />
   </section>
 
   <div class="wrap">
@@ -30,5 +37,12 @@ const latest = (await getPublishedNotes()).slice(0, 5);
       <a href="/notes">一覧を見る</a>
     </div>
     <div class="measure"><NoteList notes={latest} /></div>
+
+    <div class="section-head">
+      <h2>ふだんの風景</h2>
+    </div>
+    <ul class="gallery">
+      {photos.map((p) => <li><img src={p.src} alt={p.alt} width="800" height="533" loading="lazy" decoding="async" /></li>)}
+    </ul>
   </div>
 </Base>
