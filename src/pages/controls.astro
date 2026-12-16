@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content } from '../docs/controls.md';
+---
+<Base
+  banner={{ src: '/images/wave.jpg', pos: '50% 50%' }}
+  title="会社が備えるべき内部統制と書類（規模別チェックリスト）"
+  description="創業期・数十人・数百人の3段階で、会社が備えておく書類・ルール・管理の仕組みを整理したチェックリスト。法令の根拠と保存期間、年間スケジュールとのつながりつき。"
+>
+  <div class="wrap page">
+    <h1>会社が備えるべき内部統制と書類</h1>
+    <p class="lead measure">会社の規模に合わせて、備えておく書類・ルール・管理の仕組みを3段階で整理したチェックリストです。毎月の作業は<a href="/schedule">決算月別 年間スケジュール</a>とあわせてご覧ください。</p>
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .prose :global(td), .prose :global(th) { font-size: 0.92rem; vertical-align: top; }
+  .prose :global(td:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>
