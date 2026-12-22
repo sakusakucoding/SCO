@@ -36,6 +36,7 @@ import '../../styles/schedule.css';
   body.embed { margin: 0; padding: 0.75rem; background: var(--bg); }
   .embed-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
   .embed .now { margin-top: 0; }
+  .embed-cols.single { grid-template-columns: 1fr; }
   .embed .now h2 small { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
   .embed .field { margin-bottom: 0.5rem; }
   .embed-note { margin: 0.75rem 0 0; }
@@ -47,12 +48,15 @@ import '../../styles/schedule.css';
   import holidayList from '../../data/holidays.json';
   import { buildSchedule, windowStart, thisMonth, defaultFlags } from '../../lib/schedule-calc';
   import { list, el, todayJst } from '../../lib/schedule-view';
+  import { parseState } from '../../lib/schedule-params';
 
   const holidays = new Set<string>(holidayList);
   const today = todayJst();
   const fy = document.getElementById('fy') as HTMLSelectElement;
   const q = new URLSearchParams(location.search);
   fy.value = String(Math.min(12, Math.max(1, Number(q.get('m')) || 3)));
+  // tab を指定したときは、そのタブだけを、/schedule と同じURLパラメータで表示する
+  const only = q.has('tab') ? parseState(q) : null;
 
   function fill(id: string, tab: 'normal' | 'company') {
     const m = Number(fy.value);
@@ -61,7 +65,20 @@ import '../../styles/schedule.css';
     const box = document.getElementById(id)!;
     box.replaceChildren(rows.length ? list(rows, tab) : el('p', 'empty', '今月の主な手続きは、ありません。'));
   }
+  function fillOnly() {
+    const st = only!;
+    const sch = buildSchedule(items, st.tab, st.m, st.flags, windowStart(st.tab, st.m, today, st.y), holidays);
+    const rows = thisMonth(sch, today, holidays) || [];
+    const box = document.getElementById('gen')!;
+    box.replaceChildren(rows.length ? list(rows, st.tab) : el('p', 'empty', '今月の主な手続きは、ありません。'));
+    document.querySelector('main')!.querySelectorAll('section')[1].hidden = true;
+    document.querySelector('main')!.classList.add('single');
+    (document.querySelector('main section h2') as HTMLElement).textContent = '今月のやること';
+    const p = el('p', 'meta'); const a = el('a', undefined, 'すべての予定を見る') as HTMLAnchorElement;
+    a.href = `/schedule?${q}`; p.append(a); box.parentElement!.append(p);
+  }
   const draw = () => {
+    if (only) return fillOnly();
     fill('gen', 'normal'); fill('cmp', 'company');
     (document.getElementById('more') as HTMLAnchorElement).href = `/schedule?tab=company&m=${fy.value}`;
   };
