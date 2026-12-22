@@ -4,3 +4,7 @@
   X-Frame-Options: DENY
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 他のサイトに iframe で貼る埋め込み表示だけ、フレーム表示を許可する
+/schedule/embed*
+  ! X-Frame-Options

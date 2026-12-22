@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { items } from '../src/data/schedule-items.ts';
-import { buildSchedule, windowStart, thisMonth, fmtFull, shiftDate, type Flags, type Row } from '../src/lib/schedule-calc.ts';
+import { defaultFlags, buildSchedule, windowStart, thisMonth, fmtFull, shiftDate, type Flags, type Row } from '../src/lib/schedule-calc.ts';
 
 const holidays = new Set<string>(JSON.parse(readFileSync(new URL('../src/data/holidays.json', import.meta.url), 'utf8')));
-const base: Flags = { tokurei: false, enchou: false, npo: false, yakuin: false, staff: false };
+const base: Flags = defaultFlags;
 const rowsOf = (s: ReturnType<typeof buildSchedule>) => [...s.months.flatMap((m) => m.rows), ...s.always];
 const find = (rows: Row[], id: string) => rows.find((r) => r.item.id === id);
 const company = (fy: number, f: Partial<Flags>, today = { y: 2027, m: 1, d: 5 }) => {
@@ -103,4 +103,32 @@ test('年末年始：国税は 12/29〜1/3 も休日、地方税・社保は土�
 test('項目の id は重複しない', () => {
   const ids = items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+import { buildIcs } from '../src/lib/schedule-ics.ts';
+import { parseState, toParams } from '../src/lib/schedule-params.ts';
+
+test('ICS：終日予定で、ずれ反映後の日付と説明が入る', () => {
+  const ics = buildIcs(new URLSearchParams('tab=company&m=3&tokurei=1'), holidays, { y: 2026, m: 12, d: 22 });
+  assert.ok(ics.startsWith('BEGIN:VCALENDAR') && ics.trimEnd().endsWith('END:VCALENDAR'));
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270712')); // 2027-07-10(土) → 07-12
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270531')); // 3月決算の確定申告
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20260531')); // 今の事業年度（2026-04〜）
+  assert.ok(!ics.includes('源泉所得税の納付（前月')); // 納期の特例ON：毎月10日は出ない
+  assert.ok(ics.includes('用意するもの'));
+  for (const l of ics.split('\r\n')) assert.ok(new TextEncoder().encode(l).length <= 75, l);
+});
+
+test('URLパラメータの往復', () => {
+  const s = parseState(new URLSearchParams('tab=company&m=9&enchou=1&car=0&chukan=3&view=cal'));
+  assert.equal(s.m, 9); assert.equal(s.flags.enchou, true); assert.equal(s.flags.car, false); assert.equal(s.flags.chukan, '3'); assert.equal(s.view, 'cal');
+  assert.equal(toParams(s).toString(), 'tab=company&m=9&enchou=1&car=0&chukan=3&view=cal');
+});
+
+test('追加の切替：社用車・償却資産・課税事業者・中間申告', () => {
+  const ids = (f: Partial<Flags>) => rowsOf(company(3, f).sch).map((r) => r.item.id);
+  assert.ok(ids({}).includes('jidosha-zei') && ids({}).includes('shokyaku'));
+  assert.ok(!ids({ car: false }).includes('jidosha-zei') && !ids({ shokyaku: false }).includes('shokyaku'));
+  assert.ok(ids({ chukan: '3' }).includes('shohi-chukan3-1') && !ids({ chukan: '1' }).includes('shohi-chukan3-1') && !ids({ chukan: 'none' }).includes('shohi-chukan3-3'));
+  assert.ok(!ids({ kazei: false }).includes('shohi-chukan3-1'));
 });
