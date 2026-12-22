@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "cf:dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test": "node --test tests/schedule-calc.test.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
