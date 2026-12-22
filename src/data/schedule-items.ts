@@ -173,23 +173,23 @@ export const items: ScheduleItem[] = [
   { id: 'npo-kintowari', name: '法人住民税均等割の減免申請', kubun: '該当時', taisho: 'NPO法人', condition: '収益事業がない場合', due: { kind: 'event', text: '例年春ごろ', month: 4 }, shift: NONE,
     junbi: '', dashisaki: '自治体へ。期限は自治体で確認', links: [], showWhen: ['npo'], checkedAt: D, tabs: C0 },
 
-  // ───── 個人事業主（日付は公式ページでの確認が済んでいないため checkedAt を空にしています） ─────
+  // ───── 個人事業主（国税庁・自治体の公式ページで2026-12-22に確認） ─────
   { id: 'kojin-kakutei', name: '所得税の確定申告・納付', kubun: '必須', taisho: '個人事業主', due: { kind: 'fixed', month: 3, day: 15 }, shift: KOK,
-    junbi: '', dashisaki: '税務署へ。e-Tax（青色65万円控除は電子申告など）', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '税務署へ。e-Tax（青色65万円控除は電子申告など）', links: [L.kigen], checkedAt: D, tabs: KN },
   { id: 'kojin-shohi', name: '消費税の確定申告・納付', kubun: '該当時', taisho: '個人事業主', due: { kind: 'fixed', month: 3, day: 31 }, shift: KOK,
-    junbi: '', dashisaki: '税務署へ。e-Tax', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '税務署へ。e-Tax', links: [L.kigen], checkedAt: D, tabs: KN },
   { id: 'kojin-furikae', name: '振替納税の引落し（所得税・消費税）', kubun: '該当時', taisho: '個人事業主', due: { kind: 'event', text: '4月中旬〜下旬（日付は毎年、国税庁が公表）', month: 4 }, shift: NONE,
-    junbi: '', dashisaki: '口座振替', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '口座振替', links: [L.kigen], checkedAt: D, tabs: KN },
   { id: 'kojin-yotei-1', name: '予定納税 第1期', kubun: '該当時', taisho: '個人事業主', condition: '前年の納税額が15万円以上', due: { kind: 'fixed', month: 7, day: 31 }, shift: KOK,
-    junbi: '', dashisaki: '金融機関・e-Tax', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '金融機関・e-Tax', links: [L.kigen], checkedAt: D, tabs: KN },
   { id: 'kojin-yotei-2', name: '予定納税 第2期', kubun: '該当時', taisho: '個人事業主', condition: '前年の納税額が15万円以上', due: { kind: 'fixed', month: 11, day: 30 }, shift: KOK,
-    junbi: '', dashisaki: '同上', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '同上', links: [L.kigen], checkedAt: D, tabs: KN },
   { id: 'kojin-juminzei', name: '住民税（普通徴収）の納付', kubun: '必須', taisho: '個人事業主', due: { kind: 'event', text: '6・8・10月と翌年1月（市区町村で異なる）', month: 6 }, shift: NONE,
-    junbi: '', dashisaki: '市区町村の納付書', links: [], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '市区町村の納付書', links: [], checkedAt: D, tabs: KN },
   { id: 'kojin-jigyozei', name: '個人事業税の納付', kubun: '該当時', taisho: '個人事業主', due: { kind: 'event', text: '8月・11月（都道府県で異なる）', month: 8 }, shift: NONE,
-    junbi: '', dashisaki: '都道府県の納税通知書', links: [], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '都道府県の納税通知書', links: [], checkedAt: D, tabs: KN },
   { id: 'kojin-aoiro', name: '青色申告承認申請（新しく始めた年など）', kubun: '該当時', taisho: '個人事業主', due: { kind: 'event', text: '開業から2か月以内か、その年の3/15' }, shift: NONE,
-    junbi: '', dashisaki: '税務署へ。e-Tax', links: [L.kigen], checkedAt: '', tabs: KN },
+    junbi: '', dashisaki: '税務署へ。e-Tax', links: [L.kigen], checkedAt: D, tabs: KN },
 ];
 
 export const npoNotes: string[] = [
