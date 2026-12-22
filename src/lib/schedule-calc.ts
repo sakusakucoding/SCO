@@ -1,8 +1,16 @@
 // 年間スケジュールの日付計算。画面から切り離した純関数で、タイムゾーンに左右されないよう UTC で扱います。
-import type { ScheduleItem, Tab, Shift, Toggle } from '../data/schedule-items';
+import type { ScheduleItem, Tab, Shift, Toggle } from '../data/schedule-items.ts';
 
 export interface Ymd { y: number; m: number; d: number }
-export interface Flags { tokurei: boolean; enchou: boolean; npo: boolean; yakuin: boolean; staff: boolean }
+export type Chukan = 'all' | 'none' | '1' | '3'; // 消費税の中間申告：すべて表示／なし／年1回／年3回
+export interface Flags {
+  tokurei: boolean; enchou: boolean; npo: boolean; yakuin: boolean; staff: boolean;
+  kazei: boolean; shokyaku: boolean; car: boolean; chukan: Chukan; // 消費税の課税事業者／償却資産あり／社用車あり／中間申告の回数
+}
+export const defaultFlags: Flags = {
+  tokurei: false, enchou: false, npo: false, yakuin: false, staff: false,
+  kazei: true, shokyaku: true, car: true, chukan: 'all',
+};
 export interface Win { y: number; m: number } // 表示する12か月の最初の月
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -31,7 +39,9 @@ export function shiftDate(t: Ymd, shift: Shift, holidays: ReadonlySet<string>): 
 }
 
 const toggleOn = (t: Toggle, f: Flags) =>
-  t === 'tokurei' ? f.tokurei : t === 'enchou' ? f.enchou : t === 'npo' ? f.npo : t === 'yakuin_only' ? f.yakuin : false;
+  t === 'tokurei' ? f.tokurei : t === 'enchou' ? f.enchou : t === 'npo' ? f.npo : t === 'yakuin_only' ? f.yakuin :
+  t === 'kazei' ? f.kazei : t === 'shokyaku' ? f.shokyaku : t === 'car' ? f.car :
+  t === 'chukan3' ? f.kazei && (f.chukan === 'all' || f.chukan === '3') : t === 'chukan1' ? f.kazei && (f.chukan === 'all' || f.chukan === '1') : false;
 
 export function isVisible(item: ScheduleItem, tab: Tab, f: Flags): boolean {
   if (!item.tabs.includes(tab)) return false;
@@ -151,4 +161,20 @@ export function thisMonth(sch: Schedule, today: Ymd, holidays: ReadonlySet<strin
     rows.push({ item: r.item, date: d, from: keyOf(d) !== keyOf(t) ? t : undefined, slot: 0 });
   }
   return rows.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+}
+
+/** 毎月の項目を、表示中の12か月ぶんの実日付の行に展開する（ICS・カレンダー表示用） */
+export function expandMonthly(sch: Schedule, win: Win, holidays: ReadonlySet<string>): Row[] {
+  const out: Row[] = [];
+  const wi = idx(win.y, win.m);
+  for (const r of sch.always) {
+    if (r.item.due.kind !== 'monthly') continue;
+    for (let i = 0; i < 12; i++) {
+      const { y, m } = fromIdx(wi + i);
+      const t = dayOf(y, m, r.item.due.day);
+      const d = shiftDate(t, r.item.shift, holidays);
+      out.push({ item: r.item, date: d, from: keyOf(d) !== keyOf(t) ? t : undefined, slot: i });
+    }
+  }
+  return out;
 }

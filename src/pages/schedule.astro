@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/schedule.css';
 ---
 <Base
   banner={{ src: '/images/wave.jpg', pos: '50% 50%' }}
@@ -32,6 +33,18 @@ import Base from '../layouts/Base.astro';
         <label class="check" data-for="company"><input type="checkbox" id="enchou" /> 申告期限の延長特例あり</label>
         <label class="check" data-for="company"><input type="checkbox" id="npo" /> NPO法人の項目を含める</label>
         <label class="check" data-for="company"><input type="checkbox" id="yakuin" /> 役員のみ（従業員はいない）</label>
+        <label class="check"><input type="checkbox" id="kazei" checked /> 消費税の課税事業者</label>
+        <label class="check"><input type="checkbox" id="shokyaku" checked /> 償却資産がある</label>
+        <label class="check"><input type="checkbox" id="car" checked /> 社用車がある</label>
+        <label class="field" data-for="company">
+          消費税の中間申告
+          <select id="chukan">
+            <option value="all">すべて表示</option>
+            <option value="none">なし</option>
+            <option value="1">年1回</option>
+            <option value="3">年3回</option>
+          </select>
+        </label>
       </fieldset>
     </form>
 
@@ -43,6 +56,10 @@ import Base from '../layouts/Base.astro';
       <button type="button" id="prev">‹ 前の年度</button>
       <strong id="range"></strong>
       <button type="button" id="next">次の年度 ›</button>
+      <span class="viewtoggle" role="group" aria-label="表示の切り替え">
+        <button type="button" id="v-list" aria-pressed="true">一覧</button>
+        <button type="button" id="v-cal" aria-pressed="false">月カレンダー</button>
+      </span>
     </div>
     <p class="legend" aria-label="区分の見方">
       <span class="badge must">必須</span> 必ず行うもの
@@ -50,6 +67,21 @@ import Base from '../layouts/Base.astro';
       <span class="badge opt">任意</span> 行うと良いもの
     </p>
     <div id="out" aria-live="polite"></div>
+
+    <div class="share measure">
+      <details>
+        <summary>カレンダーに入れる（購読URL）</summary>
+        <p class="meta">いまの選択どおりの期限を、Google カレンダーなどに終日予定として入れます。向こう2年度ぶんで、選択を変えたら、URL を取り直してください。</p>
+        <input type="text" id="ics-url" readonly aria-label="購読URL" />
+        <div class="btns"><button type="button" id="ics-copy">URLをコピー</button><a id="ics-google" target="_blank" rel="noopener noreferrer">Google カレンダーに追加</a></div>
+      </details>
+      <details>
+        <summary>ほかのサイトに貼る（埋め込みコード）</summary>
+        <p class="meta">下のコードを貼ると、「今月のやること」を表示できます。</p>
+        <textarea id="embed-code" rows="3" readonly aria-label="埋め込みコード"></textarea>
+        <div class="btns"><button type="button" id="embed-copy">コードをコピー</button><a href="/schedule/embed" target="_blank" rel="noopener">表示を確認する</a></div>
+      </details>
+    </div>
 
     <div class="notice measure">
       <h2>ご利用にあたって</h2>
@@ -59,96 +91,19 @@ import Base from '../layouts/Base.astro';
   </div>
 </Base>
 
-<style>
-  .tabs { display: flex; gap: 0.25rem; margin: 1.5rem 0 0; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
-  .tabs button {
-    font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 1px solid transparent; border-bottom: 0;
-    border-radius: 10px 10px 0 0; background: transparent; color: var(--muted); cursor: pointer; margin-bottom: -2px;
-  }
-  .tabs button[aria-selected='true'] { background: var(--surface); color: var(--brand); border-color: var(--line); border-bottom: 2px solid var(--surface); }
-  .opts { display: grid; gap: 1rem; max-width: var(--measure); margin: 1.25rem 0; }
-  .opts [hidden] { display: none; }
-  .field { display: grid; gap: 0.35rem; font-weight: 600; max-width: 12rem; }
-  .field select {
-    font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px;
-    background: var(--surface); color: var(--text);
-  }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 1rem 0.8rem; margin: 0; }
-  legend { padding: 0 0.4rem; font-weight: 600; }
-  .check { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0; }
-  .check input { width: 1.1rem; height: 1.1rem; }
-  .legend { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; }
-  .yearnav { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: 1.5rem 0 0.5rem; }
-  .yearnav button {
-    font: inherit; padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer;
-  }
-
-  :global(.badge) {
-    display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.78rem;
-    font-weight: 700; border: 1px solid currentColor; white-space: nowrap; line-height: 1.5;
-  }
-  :global(.badge.must) { color: #a8321f; background: #fbeae7; }
-  :global(.badge.cond) { color: #7a5200; background: #fcf1d6; }
-  :global(.badge.opt) { color: #3d5a6c; background: #e8eef2; }
-  @media (prefers-color-scheme: dark) {
-    :global(.badge.must) { color: #ffb4a6; background: #3a1f1a; }
-    :global(.badge.cond) { color: #f2cc7a; background: #36290d; }
-    :global(.badge.opt) { color: #b5cad6; background: #1f2c35; }
-  }
-
-  .now { margin-top: 1.5rem; border: 2px solid var(--leaf); border-radius: 12px; background: var(--accent-soft); padding: 0.9rem 1.1rem 1rem; }
-  .now h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
-  #out { margin-top: 1rem; display: grid; gap: 1.25rem; }
-  .now :global(ul.ev), #out :global(ul.ev) { list-style: none; margin: 0; padding: 0; }
-  #out :global(.month), .now { }
-  #out :global(.month) {
-    border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0.9rem 1.1rem 1rem;
-  }
-  #out :global(.month h2) { margin: 0 0 0.5rem; font-size: 1.15rem; display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
-  #out :global(.month h2 small) { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-  #out :global(.month.always) { background: var(--accent-soft); }
-  :global(ul.ev li) { border-top: 1px solid var(--line); }
-  :global(ul.ev li:first-child) { border-top: 0; }
-  :global(ul.ev details > summary) { list-style: none; cursor: pointer; padding: 0.55rem 0; display: grid; gap: 0.15rem; }
-  :global(ul.ev details > summary::-webkit-details-marker) { display: none; }
-  :global(ul.ev details > summary .top::after) { content: '▾'; margin-left: auto; color: var(--muted); }
-  :global(ul.ev details[open] > summary .top::after) { content: '▴'; }
-  :global(.top) { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
-  :global(.when) { font-weight: 700; font-variant-numeric: tabular-nums; }
-  :global(.when s) { font-weight: 400; color: var(--muted); }
-  :global(.title) { font-weight: 600; }
-  :global(.memo) { font-size: 0.9rem; color: var(--muted); }
-  :global(.empty) { color: var(--muted); margin: 0; }
-  :global(dl.detail) { margin: 0 0 0.75rem; padding: 0.7rem 0.9rem; background: var(--bg); border-radius: 8px; display: grid; gap: 0.4rem 1rem; grid-template-columns: max-content 1fr; font-size: 0.93rem; }
-  :global(dl.detail dt) { font-weight: 700; color: var(--muted); }
-  :global(dl.detail dd) { margin: 0; }
-  :global(dl.detail ul) { margin: 0; padding-left: 1.1rem; }
-  @media (max-width: 34rem) {
-    :global(dl.detail) { grid-template-columns: 1fr; gap: 0.1rem; }
-    :global(dl.detail dd) { margin-bottom: 0.4rem; }
-  }
-  .notice { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; }
-  .notice h2 { margin-top: 0; font-size: 1.05rem; }
-
-  @media print {
-    .tabs, .opts, .yearnav button, .legend, .banner { display: none !important; }
-    #out { gap: 0.4rem; }
-    #out :global(.month) { break-inside: avoid; padding: 0.3rem 0.6rem; border-radius: 4px; }
-    :global(ul.ev details > summary) { padding: 0.15rem 0; }
-    :global(ul.ev details > summary .top::after), :global(dl.detail) { display: none; }
-    :global(.memo) { font-size: 0.8rem; }
-  }
-</style>
-
 <script>
-  import { items, npoNotes, type Tab, type ScheduleItem } from '../data/schedule-items';
+  import { items, npoNotes, type Tab } from '../data/schedule-items';
   import holidayList from '../data/holidays.json';
-  import { buildSchedule, windowStart, thisMonth, fmt, type Flags, type Row, type Ymd } from '../lib/schedule-calc';
+  import { buildSchedule, windowStart, thisMonth, expandMonthly, keyOf, dowOf, lastDay, DOW, defaultFlags, type Flags, type Row, type Ymd, type Chukan } from '../lib/schedule-calc';
+  import { parseState, toParams, type State } from '../lib/schedule-params';
+  import { el, list, todayJst } from '../lib/schedule-view';
 
   const holidays = new Set<string>(holidayList);
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const fy = $<HTMLSelectElement>('fy');
-  const checks = { staff: $<HTMLInputElement>('staff'), tokurei: $<HTMLInputElement>('tokurei'), enchou: $<HTMLInputElement>('enchou'), npo: $<HTMLInputElement>('npo'), yakuin: $<HTMLInputElement>('yakuin') };
+  const chukan = $<HTMLSelectElement>('chukan');
+  const boxes = ['staff', 'tokurei', 'enchou', 'npo', 'yakuin', 'kazei', 'shokyaku', 'car'] as const;
+  const box = Object.fromEntries(boxes.map((k) => [k, $<HTMLInputElement>(k)])) as Record<(typeof boxes)[number], HTMLInputElement>;
   const out = $('out');
   const now = $('now');
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tabs button'));
@@ -157,146 +112,151 @@ import Base from '../layouts/Base.astro';
     kojin: '個人事業主の暦年（1〜12月）の手続きです。人を雇っている場合は、給与まわりの手続きも出します。',
     company: '決算月を選ぶと、期首から12か月の手続きが並びます。',
   };
-  const TAISHO_KOJIN: Record<string, string> = { 全社: '給与を払う人', 社保加入: '社会保険に入っている事業所', 従業員あり: '従業員がいる事業所' };
-  const KUBUN: Record<string, 'must' | 'cond' | 'opt'> = { 必須: 'must', 該当時: 'cond', 任意: 'opt' };
+  const today: Ymd = todayJst();
+  let st: State = parseState(new URLSearchParams(location.search));
+  let calMonth = 0; // 月カレンダーで開いている月（0〜11）
+  let selDay = '';
 
-  // 開いた日（日本時間）
-  const today: Ymd = (() => {
-    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
-    return { y: p[0], m: p[1], d: p[2] };
-  })();
-
-  const qs = new URLSearchParams(location.search);
-  const readTab = (): Tab => (['normal', 'kojin', 'company'].includes(qs.get('tab') || '') ? (qs.get('tab') as Tab) : 'normal');
-  let tab: Tab = readTab();
-  let yearOffset = Math.max(-1, Math.min(1, Number(qs.get('y')) || 0));
-  fy.value = String(Math.min(12, Math.max(1, Number(qs.get('m')) || 3)));
-  (Object.keys(checks) as (keyof typeof checks)[]).forEach((k) => (checks[k].checked = qs.get(k) === '1'));
-
-  function el(tag: string, cls?: string, text?: string) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-
-  function saveUrl() {
-    const p = new URLSearchParams();
-    p.set('tab', tab);
-    if (tab === 'company') p.set('m', fy.value);
-    (Object.keys(checks) as (keyof typeof checks)[]).forEach((k) => {
-      const visible = checks[k].closest('[data-for]')!.getAttribute('data-for')!.split(' ').includes(tab) || checks[k].parentElement!.getAttribute('data-for') === null;
-      if (checks[k].checked && visible && !(tab === 'normal')) p.set(k, '1');
-    });
-    if (yearOffset) p.set('y', String(yearOffset));
-    history.replaceState(null, '', `${location.pathname}?${p}`);
-  }
-
-  function detail(r: Row) {
-    const it: ScheduleItem = r.item;
-    const dl = el('dl', 'detail');
-    const add = (k: string, v: string | HTMLElement) => {
-      dl.append(el('dt', undefined, k));
-      const dd = el('dd');
-      if (typeof v === 'string') dd.textContent = v; else dd.append(v);
-      dl.append(dd);
-    };
-    const taisho = tab === 'kojin' ? TAISHO_KOJIN[it.taisho] ?? it.taisho : it.taisho;
-    add('対象', it.condition ? `${taisho}（${it.condition}）` : taisho);
-    if (it.junbi) add('用意するもの', it.junbi);
-    if (it.dashisaki) add('出し先・方法', it.dashisaki);
-    if (it.note) add('ひとこと', it.note);
-    if (it.links.length) {
-      const ul = el('ul');
-      it.links.forEach((l) => {
-        const li = el('li'); const a = el('a', undefined, l.label) as HTMLAnchorElement;
-        a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); ul.append(li);
-      });
-      add('公式リンク', ul);
-    }
-    add('最終確認日', it.checkedAt || '未確認（公式ページで確認してからご利用ください）');
-    return dl;
-  }
-
-  function li(r: Row, showMonth = false) {
-    const row = el('li');
-    const det = el('details');
-    const sum = el('summary');
-    const top = el('div', 'top');
-    const when = el('span', 'when');
-    if (r.date) {
-      if (r.from) { const s = el('s', undefined, fmt(r.from)); when.append(s, ' → ', fmt(r.date)); } else when.textContent = fmt(r.date);
-    } else if (r.text) when.textContent = r.text;
-    if (r.date && r.text && r.item.due.kind === 'fixedRange') when.append(el('span', 'memo', `（${r.text}）`));
-    top.append(el('span', `badge ${KUBUN[r.item.kubun]}`, r.item.kubun));
-    if (when.textContent) top.append(when);
-    top.append(el('span', 'title', r.item.name));
-    sum.append(top);
-    const memo = tab === 'kojin' ? TAISHO_KOJIN[r.item.taisho] ?? r.item.taisho : r.item.taisho;
-    sum.append(el('div', 'memo', `対象：${memo}${r.item.condition ? `（${r.item.condition}）` : ''}`));
-    det.append(sum, detail(r));
-    row.append(det);
-    void showMonth;
-    return row;
-  }
+  const applyToForm = () => {
+    fy.value = String(st.m);
+    chukan.value = st.flags.chukan;
+    boxes.forEach((k) => { box[k].checked = st.flags[k]; });
+  };
+  const readForm = () => {
+    const f: Flags = { ...defaultFlags, chukan: chukan.value as Chukan };
+    boxes.forEach((k) => { f[k] = box[k].checked; });
+    st = { ...st, m: Number(fy.value), flags: f };
+  };
+  applyToForm();
 
   function section(heading: string, sub: string, rows: Row[], cls = '') {
-    const box = el('section', `month ${cls}`.trim());
+    const b = el('section', `month ${cls}`.trim());
     const h = el('h2', undefined, heading);
     if (sub) h.append(el('small', undefined, sub));
-    box.append(h);
-    if (!rows.length) box.append(el('p', 'empty', 'この月の主な手続きは、ありません。'));
-    else { const ul = el('ul', 'ev'); rows.forEach((r) => ul.append(li(r))); box.append(ul); }
-    return box;
+    b.append(h);
+    if (!rows.length) b.append(el('p', 'empty', 'この月の主な手続きは、ありません。'));
+    else b.append(list(rows, st.tab));
+    return b;
+  }
+
+  function renderCalendar(sch: ReturnType<typeof buildSchedule>, win: { y: number; m: number }) {
+    const mo = sch.months[calMonth];
+    const wrap = el('section', 'month');
+    const nav = el('div', 'calnav');
+    const prev = el('button', undefined, '‹') as HTMLButtonElement; prev.type = 'button'; prev.ariaLabel = '前の月'; prev.disabled = calMonth === 0;
+    const next = el('button', undefined, '›') as HTMLButtonElement; next.type = 'button'; next.ariaLabel = '次の月'; next.disabled = calMonth === 11;
+    prev.onclick = () => { calMonth--; selDay = ''; render(); };
+    next.onclick = () => { calMonth++; selDay = ''; render(); };
+    nav.append(prev, el('strong', undefined, `${mo.y}年${mo.m}月`), next);
+    wrap.append(nav);
+
+    const dated = [...mo.rows, ...expandMonthly(sch, win, holidays).filter((r) => r.date!.y === mo.y && r.date!.m === mo.m)].filter((r) => r.date);
+    const byDay = new Map<number, Row[]>();
+    dated.forEach((r) => byDay.set(r.date!.d, [...(byDay.get(r.date!.d) || []), r]));
+    const grid = el('div', 'calgrid');
+    DOW.forEach((d, i) => grid.append(el('div', `dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}`, d)));
+    const first = dowOf({ y: mo.y, m: mo.m, d: 1 });
+    for (let i = 0; i < first; i++) grid.append(el('div'));
+    for (let d = 1; d <= lastDay(mo.y, mo.m); d++) {
+      const t = { y: mo.y, m: mo.m, d };
+      const w = dowOf(t);
+      const rows = byDay.get(d) || [];
+      const cell = el('button', ['day', w === 0 ? 'sun' : w === 6 ? 'sat' : '', holidays.has(keyOf(t)) ? 'sun off' : w === 0 || w === 6 ? 'off' : '', rows.length ? 'has' : '', keyOf(t) === keyOf(today) ? 'today' : '', selDay === keyOf(t) ? 'sel' : ''].filter(Boolean).join(' ')) as HTMLButtonElement;
+      cell.type = 'button';
+      cell.append(el('span', 'n', String(d)));
+      if (rows.length) {
+        const dots = el('span', 'dots');
+        rows.slice(0, 6).forEach((r) => dots.append(el('span', `dot ${r.item.kubun === '必須' ? 'must' : r.item.kubun === '該当時' ? 'cond' : 'opt'}`)));
+        cell.append(dots, el('span', 'cnt', `${rows.length}件`));
+        cell.ariaLabel = `${mo.m}月${d}日 ${rows.length}件`;
+        cell.onclick = () => { selDay = keyOf(t); render(); };
+      }
+      grid.append(cell);
+    }
+    wrap.append(grid);
+    const day = el('div', 'calday');
+    if (selDay) {
+      const [, , dd] = selDay.split('-').map(Number);
+      day.append(el('h3', undefined, `${mo.m}月${dd}日の手続き`), list(byDay.get(dd) || [], st.tab));
+    }
+    const undated = mo.rows.filter((r) => !r.date);
+    if (undated.length) day.append(el('h3', undefined, '日付が決まっていないもの（時期の目安）'), list(undated, st.tab));
+    wrap.append(day);
+    return wrap;
+  }
+
+  function sharing() {
+    const p = toParams(st, false);
+    const url = `${location.origin}/schedule/ics?${p}`;
+    $<HTMLInputElement>('ics-url').value = url;
+    $<HTMLAnchorElement>('ics-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(url.replace(/^https?:/, 'webcal:'))}`;
+    $<HTMLTextAreaElement>('embed-code').value = `<iframe src="${location.origin}/schedule/embed" title="今月のやること" width="100%" height="560" style="border:0" loading="lazy"></iframe>`;
   }
 
   function render() {
-    const f: Flags = { tokurei: checks.tokurei.checked, enchou: checks.enchou.checked, npo: checks.npo.checked, yakuin: checks.yakuin.checked, staff: checks.staff.checked };
-    if (tab === 'normal') { f.tokurei = f.enchou = f.npo = f.yakuin = f.staff = false; }
-    const m = Number(fy.value);
-    const win = windowStart(tab, m, today, yearOffset);
-    const sch = buildSchedule(items, tab, m, f, win, holidays);
+    const f = st.flags;
+    const win = windowStart(st.tab, st.m, today, st.y);
+    const sch = buildSchedule(items, st.tab, st.m, f, win, holidays);
+    if (calMonth < 0 || calMonth > 11) calMonth = 0;
 
-    tabs.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    document.querySelectorAll<HTMLElement>('#opts [data-for]').forEach((e) => { e.hidden = !e.dataset.for!.split(' ').includes(tab); });
-    $('tab-lead').textContent = LEAD[tab];
-    ($('opts') as HTMLElement).querySelector('fieldset')!.hidden = tab === 'normal';
+    tabs.forEach((b) => { const on = b.dataset.tab === st.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll<HTMLElement>('#opts [data-for]').forEach((e) => { e.hidden = !e.dataset.for!.split(' ').includes(st.tab); });
+    $('tab-lead').textContent = LEAD[st.tab];
+    $('opts').querySelector('fieldset')!.hidden = st.tab === 'normal';
     const last = sch.months[11];
     $('range').textContent = `${sch.months[0].y}年${sch.months[0].m}月 〜 ${last.y}年${last.m}月`;
+    $('v-list').setAttribute('aria-pressed', String(st.view === 'list'));
+    $('v-cal').setAttribute('aria-pressed', String(st.view === 'cal'));
 
-    // 今月のやること
     const cur = thisMonth(sch, today, holidays);
     now.replaceChildren();
     if (cur) {
       const h = el('h2', undefined, `今月（${today.m}月）のやること`); h.id = 'now-h';
       now.append(h);
-      if (cur.length) { const ul = el('ul', 'ev'); cur.forEach((r) => ul.append(li(r))); now.append(ul); }
-      else now.append(el('p', 'empty', '今月の主な手続きは、ありません。'));
+      if (cur.length) now.append(list(cur, st.tab)); else now.append(el('p', 'empty', '今月の主な手続きは、ありません。'));
       now.hidden = false;
     } else now.hidden = true;
 
     out.replaceChildren();
-    if (sch.always.length) {
-      const rows = sch.always.map((r) => r);
-      out.append(section('毎月・そのつどのこと', '毎月くり返すもの・そのつど必要になるもの', rows, 'always'));
+    if (st.view === 'cal') {
+      out.append(renderCalendar(sch, win));
+    } else {
+      if (sch.always.length) out.append(section('毎月・そのつどのこと', '毎月くり返すもの・そのつど必要になるもの', sch.always, 'always'));
+      sch.months.forEach((mo, i) => {
+        const tags: string[] = [];
+        if (st.tab === 'company') { if (i === 0) tags.push('期首'); if (i === 11) tags.push('決算月'); }
+        out.append(section(`${mo.y}年${mo.m}月`, tags.join('・'), mo.rows));
+      });
     }
-    sch.months.forEach((mo, i) => {
-      const tags: string[] = [];
-      if (tab === 'company') { if (i === 0) tags.push('期首'); if (i === 11) tags.push('決算月'); }
-      out.append(section(`${mo.y}年${mo.m}月`, tags.join('・'), mo.rows));
-    });
-    if (f.npo && tab === 'company') {
-      const box = el('section', 'month always');
-      npoNotes.forEach((n) => box.append(el('p', 'memo', `※ ${n}`)));
-      out.append(box);
+    if (f.npo && st.tab === 'company') {
+      const b = el('section', 'month always');
+      npoNotes.forEach((n) => b.append(el('p', 'memo', `※ ${n}`)));
+      out.append(b);
     }
-    saveUrl();
+    sharing();
+    history.replaceState(null, '', `${location.pathname}?${toParams(st)}`);
   }
 
-  tabs.forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab as Tab; yearOffset = 0; render(); }));
-  $('opts').addEventListener('change', () => { yearOffset = 0; render(); });
+  // 今月を含む月から月カレンダーを開く
+  const firstCal = () => {
+    const win = windowStart(st.tab, st.m, today, st.y);
+    const sch = buildSchedule(items, st.tab, st.m, st.flags, win, holidays);
+    const i = sch.months.findIndex((x) => x.y === today.y && x.m === today.m);
+    calMonth = i >= 0 ? i : 0;
+  };
+  firstCal();
+
+  tabs.forEach((b) => b.addEventListener('click', () => { st = { ...st, tab: b.dataset.tab as Tab, y: 0 }; if (st.tab === 'normal') st.flags = { ...defaultFlags }; applyToForm(); selDay = ''; firstCal(); render(); }));
+  $('opts').addEventListener('change', () => { readForm(); st.y = 0; selDay = ''; firstCal(); render(); });
   $('opts').addEventListener('submit', (e) => e.preventDefault());
-  $('prev').addEventListener('click', () => { yearOffset = Math.max(-1, yearOffset - 1); render(); });
-  $('next').addEventListener('click', () => { yearOffset = Math.min(1, yearOffset + 1); render(); });
+  $('prev').addEventListener('click', () => { st.y = Math.max(-1, st.y - 1); selDay = ''; firstCal(); render(); });
+  $('next').addEventListener('click', () => { st.y = Math.min(1, st.y + 1); selDay = ''; firstCal(); render(); });
+  $('v-list').addEventListener('click', () => { st.view = 'list'; render(); });
+  $('v-cal').addEventListener('click', () => { st.view = 'cal'; render(); });
+  const copy = (src: string, btn: string) => $(btn).addEventListener('click', async () => {
+    const t = $<HTMLInputElement>(src); t.select();
+    try { await navigator.clipboard.writeText(t.value); $(btn).textContent = 'コピーしました'; } catch { document.execCommand('copy'); }
+  });
+  copy('ics-url', 'ics-copy'); copy('embed-code', 'embed-copy');
   render();
 </script>
