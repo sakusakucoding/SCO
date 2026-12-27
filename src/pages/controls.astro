@@ -20,8 +20,8 @@ import { Content } from '../docs/controls.md';
   .prose :global(td), .prose :global(th) { font-size: 0.92rem; vertical-align: top; }
   .prose :global(td:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  /* スマホ：5列の表は横スクロールにせず、1項目ずつ縦に並べる（見出しは列の順番で付ける） */
-  @media (max-width: 40rem) {
+  /* スマホ・縦向きタブレット：5列の表は横スクロールにせず、1項目ずつ縦に並べる（見出しは列の順番で付ける） */
+  @media (max-width: 52rem) {
     .prose :global(table:has(th:nth-child(5))),
     .prose :global(table:has(th:nth-child(5)) tbody) { display: block; overflow: visible; }
     .prose :global(table:has(th:nth-child(5)) thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
