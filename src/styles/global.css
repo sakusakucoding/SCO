@@ -142,9 +142,15 @@ h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
 /* footer */
 .site-footer { margin-top: 3rem; background: var(--footer-bg); color: var(--footer-text); font-size: 0.9rem; }
 .site-footer .wrap { padding-top: 1.75rem; padding-bottom: 1.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
+.site-footer .wrap { align-items: center; }
 .site-footer a { color: var(--footer-text); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.footer-links a { display: inline-block; padding: 0.45rem 0; }
 
 @media (max-width: 480px) {
+  h1 { font-size: clamp(1.35rem, 7vw, 1.6rem); }
+  .site-nav { gap: 0 1.1rem; }
+  .site-nav a { padding: 0.4rem 0; }
   .facts th { width: auto; display: block; border-bottom: 0; padding-bottom: 0; }
   .facts td { display: block; padding-top: 0.2rem; }
 }

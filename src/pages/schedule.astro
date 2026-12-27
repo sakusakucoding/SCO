@@ -62,9 +62,9 @@ import '../styles/schedule.css';
       </span>
     </div>
     <p class="legend" aria-label="区分の見方">
-      <span class="badge must">必須</span> 必ず行うもの
-      <span class="badge cond">該当時</span> 当てはまる場合だけ
-      <span class="badge opt">任意</span> 行うと良いもの
+      <span><span class="badge must">必須</span> 必ず行うもの</span>
+      <span><span class="badge cond">該当時</span> 当てはまる場合だけ</span>
+      <span><span class="badge opt">任意</span> 行うと良いもの</span>
     </p>
     <div id="out" aria-live="polite"></div>
 
@@ -173,6 +173,8 @@ import '../styles/schedule.css';
       }
       grid.append(cell);
     }
+    const total = first + lastDay(mo.y, mo.m);
+    for (let i = total; i % 7 !== 0; i++) grid.append(el('div'));
     wrap.append(grid);
     const day = el('div', 'calday');
     if (selDay) {

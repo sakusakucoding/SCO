@@ -45,11 +45,11 @@
   #out .month h2 { margin: 0 0 0.5rem; font-size: 1.15rem; display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
   #out .month h2 small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
   #out .month.always { background: var(--accent-soft); }
-  ul.ev li { border-top: 1px solid var(--line); }
-  ul.ev li:first-child { border-top: 0; }
-  ul.ev details > summary { list-style: none; cursor: pointer; padding: 0.55rem 0; display: grid; gap: 0.15rem; }
+  ul.ev > li { border-top: 1px solid var(--line); }
+  ul.ev > li:first-child { border-top: 0; }
+  ul.ev details > summary { list-style: none; cursor: pointer; position: relative; padding: 0.55rem 1.5rem 0.55rem 0; display: grid; gap: 0.15rem; }
   ul.ev details > summary::-webkit-details-marker { display: none; }
-  ul.ev details > summary .top::after { content: '▾'; margin-left: auto; color: var(--muted); }
+  ul.ev details > summary .top::after { content: '▾'; position: absolute; right: 0; top: 0.55rem; color: var(--muted); }
   ul.ev details[open] > summary .top::after { content: '▴'; }
   .top { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
   .when { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -83,7 +83,7 @@
   .viewtoggle button[aria-pressed='true'] { background: var(--brand); color: #fff; }
   .calnav { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; }
   .calnav button { font: inherit; padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
-  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .calgrid > * { background: var(--surface); }
   .calgrid .dow { text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0; color: var(--muted); }
   .calgrid .dow.sun, .calgrid .day.sun { color: #a8321f; }
@@ -102,9 +102,21 @@
   /* 購読・埋め込み */
   .share { margin-top: 1.5rem; display: grid; gap: 1rem; }
   .share details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0.7rem 1.1rem; }
-  .share summary { cursor: pointer; font-weight: 700; }
+  .share summary { padding: 0.3rem 0; cursor: pointer; font-weight: 700; }
   .share textarea, .share input[type='text'] { width: 100%; font: 0.85rem/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); box-sizing: border-box; }
   .share .btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0; }
   .share .btns button, .share .btns a { font: inherit; padding: 0.35rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none; }
   @media (max-width: 34rem) { .calgrid .day { min-height: 2.8rem; } .calgrid .day .cnt { display: none; } }
   @media print { .viewtoggle, .share { display: none !important; } }
+
+  /* スマホ幅 */
+  @media (max-width: 34rem) {
+    .tabs { flex-wrap: nowrap; }
+    .tabs button { flex: 1 1 auto; padding: 0.6rem 0.4rem; white-space: nowrap; }
+    .yearnav { justify-content: space-between; }
+    .yearnav strong { order: -1; flex-basis: 100%; text-align: center; }
+    .yearnav .viewtoggle { flex-basis: 100%; margin: 0; }
+    .yearnav .viewtoggle button { flex: 1; padding: 0.45rem 0.5rem; }
+    .calnav { justify-content: space-between; }
+    .calnav button { min-width: 2.75rem; min-height: 2.5rem; }
+  }
